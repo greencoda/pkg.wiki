@@ -1,0 +1,564 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>logging: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">github.com/greencoda/pkg/instrumentation/logging/fxLogger.go (0.0%)</option>
+				
+				<option value="file1">github.com/greencoda/pkg/instrumentation/logging/zeroLogger.go (0.0%)</option>
+				
+				<option value="file2">github.com/greencoda/pkg/util/app/selector.go (100.0%)</option>
+				
+				<option value="file3">github.com/greencoda/pkg/util/config/config.go (100.0%)</option>
+				
+				<option value="file4">github.com/greencoda/pkg/util/config/envFilenameList.go (100.0%)</option>
+				
+				<option value="file5">github.com/greencoda/pkg/util/gin/errorHandler.go (100.0%)</option>
+				
+				<option value="file6">github.com/greencoda/pkg/util/gin/errorStatusMapper.go (100.0%)</option>
+				
+				<option value="file7">github.com/greencoda/pkg/util/test/byteBuffer/byteBuffer.go (100.0%)</option>
+				
+				<option value="file8">github.com/greencoda/pkg/util/test/byteBuffer/mock/reader.go (0.0%)</option>
+				
+				<option value="file9">github.com/greencoda/pkg/util/zerolog/fixedLevelLogger.go (100.0%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package logging
+
+import (
+        "github.com/rs/zerolog"
+        "go.uber.org/fx/fxevent"
+
+        fxzerolog "github.com/efectn/fx-zerolog"
+
+        "github.com/greencoda/pkg/constant/releaseStage"
+)
+
+type FXLoggerParams struct {
+        ReleaseStage releaseStage.ReleaseStage
+        Logger       zerolog.Logger
+}
+
+// NewFXLogger returns a new fxevent.Logger for the FX lifecycle events
+func NewFXLogger(
+        params FXLoggerParams,
+) fxevent.Logger <span class="cov0" title="0">{
+        if params.ReleaseStage == releaseStage.PRODUCTION </span><span class="cov0" title="0">{
+                return fxevent.NopLogger
+        }</span>
+
+        <span class="cov0" title="0">return &amp;fxzerolog.ZeroLogger{
+                Logger: params.Logger,
+        }</span>
+}
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package logging
+
+import (
+        "os"
+
+        "github.com/rs/zerolog"
+
+        "github.com/greencoda/pkg/instrumentation/logging/logFormat"
+        "github.com/greencoda/pkg/instrumentation/logging/logLevel"
+)
+
+type ZeroLoggerParams struct {
+        LogLevel  logLevel.LogLevel
+        LogFormat logFormat.LogFormat
+}
+
+// NewZeroLogger returns a new zerolog.Logger set up based on the release stage
+func NewZeroLogger(params ZeroLoggerParams) zerolog.Logger <span class="cov0" title="0">{
+        logger := zerolog.New(os.Stdout).With().Timestamp().Logger()
+
+        // Set log level based on params
+        switch params.LogLevel </span>{
+        case logLevel.DEBUG:<span class="cov0" title="0">
+                logger = logger.Level(zerolog.DebugLevel)</span>
+        case logLevel.INFO:<span class="cov0" title="0">
+                logger = logger.Level(zerolog.InfoLevel)</span>
+        case logLevel.WARN:<span class="cov0" title="0">
+                logger = logger.Level(zerolog.WarnLevel)</span>
+        case logLevel.ERROR:<span class="cov0" title="0">
+                logger = logger.Level(zerolog.ErrorLevel)</span>
+        case logLevel.FATAL:<span class="cov0" title="0">
+                logger = logger.Level(zerolog.FatalLevel)</span>
+        case logLevel.PANIC:<span class="cov0" title="0">
+                logger = logger.Level(zerolog.PanicLevel)</span>
+        }
+
+        // Adjust log format based on params
+        <span class="cov0" title="0">switch params.LogFormat </span>{
+        case logFormat.JSON:<span class="cov0" title="0">
+                // Return the logger as is for JSON format
+                return logger</span>
+        case logFormat.TEXT:<span class="cov0" title="0">
+                // Set the logger to use console writer for text format
+                return logger.Output(zerolog.ConsoleWriter{
+                        TimeFormat: zerolog.TimeFieldFormat,
+                        Out:        os.Stderr,
+                })</span>
+        }
+
+        <span class="cov0" title="0">return logger</span>
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package app
+
+import (
+        "flag"
+        "fmt"
+        "sort"
+        "strings"
+)
+
+type Selector struct {
+        appMap     map[string]func()
+        defaultApp string
+}
+
+type SelectorParams struct {
+        AppMap     map[string]func()
+        DefaultApp string
+}
+
+func NewSelector(params SelectorParams) *Selector <span class="cov8" title="1">{
+        if params.DefaultApp != "" </span><span class="cov8" title="1">{
+                if _, ok := params.AppMap[params.DefaultApp]; !ok </span><span class="cov8" title="1">{
+                        panic(fmt.Sprintf("default app %s not found in app map", params.DefaultApp))</span>
+                }
+        }
+
+        <span class="cov8" title="1">return &amp;Selector{
+                appMap:     params.AppMap,
+                defaultApp: params.DefaultApp,
+        }</span>
+}
+
+func (s *Selector) Start(appName string) error <span class="cov8" title="1">{
+        if len(appName) == 0 </span><span class="cov8" title="1">{
+                appName = s.defaultApp
+        }</span>
+
+        <span class="cov8" title="1">appFunction, ok := s.appMap[appName]
+        if !ok </span><span class="cov8" title="1">{
+                return fmt.Errorf("app %s not found", appName)
+        }</span>
+
+        <span class="cov8" title="1">appFunction()
+
+        return nil</span>
+}
+
+func (s *Selector) AppNames() []string <span class="cov8" title="1">{
+        var appNames []string
+
+        for appName := range s.appMap </span><span class="cov8" title="1">{
+                appNames = append(appNames, appName)
+        }</span>
+
+        <span class="cov8" title="1">sort.Strings(appNames)
+
+        return appNames</span>
+}
+
+// Flag defines a string flag with specified name, default value from the selector's app names
+func (s *Selector) Flag(name string) *string <span class="cov8" title="1">{
+        return flag.String(name, s.defaultApp, strings.Join(s.AppNames(), "|"))
+}</span>
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package config
+
+import (
+        "errors"
+
+        "github.com/greencoda/confiq"
+
+        env_loader "github.com/greencoda/confiq/loaders/env"
+        yaml_loader "github.com/greencoda/confiq/loaders/yaml"
+)
+
+var ErrNoConfigSet = errors.New("configSet is nil")
+
+type ConfigFilename string
+
+func LoadConfigEnv() (*confiq.ConfigSet, error) <span class="cov8" title="1">{
+        return newConfigSetFromContainer(env_loader.Load().FromEnvironment())
+}</span>
+
+func LoadConfigYAML(configFilename ConfigFilename) (*confiq.ConfigSet, error) <span class="cov8" title="1">{
+        return newConfigSetFromContainer(yaml_loader.Load().FromFile(string(configFilename)))
+}</span>
+
+func LoadConfigFromSetWithPrefix[Config any](configSet *confiq.ConfigSet, prefix string) (*Config, error) <span class="cov8" title="1">{
+        if configSet == nil </span><span class="cov8" title="1">{
+                return nil, ErrNoConfigSet
+        }</span>
+
+        <span class="cov8" title="1">var (
+                config        = new(Config)
+                decodeOptions = confiq.DecodeOptions{
+                        confiq.AsStrict(),
+                }
+        )
+
+        if prefix != "" </span><span class="cov8" title="1">{
+                decodeOptions = append(decodeOptions, confiq.FromPrefix(prefix))
+        }</span>
+
+        <span class="cov8" title="1">err := configSet.Decode(config, decodeOptions...)
+        if err != nil &amp;&amp; !errors.Is(err, confiq.ErrNoTargetFieldsAreSet) </span><span class="cov8" title="1">{
+                return nil, err
+        }</span>
+
+        <span class="cov8" title="1">return config, nil</span>
+}
+
+// Helpers
+
+func newConfigSetFromContainer(container confiq.IValueContainer) (*confiq.ConfigSet, error) <span class="cov8" title="1">{
+        configSet := confiq.New()
+
+        if err := configSet.Load(container); err != nil </span><span class="cov8" title="1">{
+                return nil, err
+        }</span>
+
+        <span class="cov8" title="1">return configSet, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package config
+
+type EnvFilenameList []string
+
+func NewEnvFilenameList(envfileNames ...string) EnvFilenameList <span class="cov8" title="1">{
+        return EnvFilenameList(envfileNames)
+}</span>
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">package gin
+
+import (
+        "encoding/json"
+        "errors"
+        "fmt"
+        "net/http"
+        "strings"
+
+        "github.com/gin-gonic/gin"
+        "github.com/go-playground/validator/v10"
+
+        en_locale "github.com/go-playground/locales/en"
+        universal_translator "github.com/go-playground/universal-translator"
+        en_translation "github.com/go-playground/validator/v10/translations/en"
+
+        "github.com/greencoda/pkg/util/gin/dto"
+)
+
+var ErrNoTranslator = errors.New("no translator found")
+
+type ErrorHandler struct {
+        validator  *validator.Validate
+        translator universal_translator.Translator
+}
+
+func NewErrorHandler(validator *validator.Validate) *ErrorHandler <span class="cov8" title="1">{
+        var (
+                enLocale            = en_locale.New()
+                universalTranslator = universal_translator.New(enLocale, enLocale)
+        )
+
+        translator, _ := universalTranslator.GetTranslator("en")
+        _ = en_translation.RegisterDefaultTranslations(validator, translator)
+
+        return &amp;ErrorHandler{
+                validator:  validator,
+                translator: translator,
+        }
+}</span>
+
+func (h *ErrorHandler) GetTranslator() universal_translator.Translator <span class="cov8" title="1">{
+        return h.translator
+}</span>
+
+func (h *ErrorHandler) HandleBindError(ctx *gin.Context, err error) <span class="cov8" title="1">{
+        validationErrors, ok := err.(validator.ValidationErrors)
+        if !ok </span><span class="cov8" title="1">{
+                ctx.JSON(h.newErrorResponse(http.StatusBadRequest, fmt.Sprintf("could not bind request payload: %v", err)))
+                ctx.Abort()
+                return
+        }</span>
+
+        <span class="cov8" title="1">var fieldErrors []string
+
+        for _, fieldError := range validationErrors </span><span class="cov8" title="1">{
+                translatedErr := fieldError.Translate(h.translator)
+                if translatedErr != fieldError.Error() </span><span class="cov8" title="1">{
+                        fieldErrors = append(fieldErrors, translatedErr)
+                        continue</span>
+                }
+
+                <span class="cov8" title="1">fieldErrors = append(fieldErrors, h.defaultBindErrorMessage(fieldError.Field(), fieldError.Tag()))</span>
+        }
+
+        <span class="cov8" title="1">ctx.JSON(h.newErrorResponse(http.StatusBadRequest, strings.Join(fieldErrors, "; ")))
+        ctx.Abort()</span>
+}
+
+func (h *ErrorHandler) HandleError(ctx *gin.Context, statusCode int, err error) <span class="cov8" title="1">{
+        ctx.JSON(h.newErrorResponse(statusCode, err.Error()))
+        ctx.Abort()
+}</span>
+
+func (h *ErrorHandler) HandleAnyError(ctx *gin.Context, statusCode int, err any) <span class="cov8" title="1">{
+        errMessage, marshalErr := json.Marshal(err)
+        if marshalErr != nil </span><span class="cov8" title="1">{
+                ctx.JSON(h.newErrorResponse(statusCode, fmt.Sprintf("%v", err)))
+                ctx.Abort()
+                return
+        }</span>
+
+        <span class="cov8" title="1">ctx.JSON(h.newErrorResponse(statusCode, string(errMessage)))
+        ctx.Abort()</span>
+}
+
+func (h *ErrorHandler) newErrorResponse(statusCode int, message string) (int, dto.ErrorResponse) <span class="cov8" title="1">{
+        return statusCode, dto.ErrorResponse{
+                StatusCode: statusCode,
+                Error:      message,
+        }
+}</span>
+
+func (h *ErrorHandler) defaultBindErrorMessage(field, tag string) string <span class="cov8" title="1">{
+        return fmt.Sprintf("field validation for '%s' failed on the '%s' tag", field, tag)
+}</span>
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">package gin
+
+import (
+        "errors"
+        "net/http"
+
+        "github.com/gin-gonic/gin"
+)
+
+var DefaultErrorStatusCode = http.StatusInternalServerError
+
+type ErrorStatusMapping struct {
+        TargetError error
+        StatusCode  int
+}
+
+type ErrorStatusMapper struct {
+        errorHandler *ErrorHandler
+
+        errorStatusMapping map[error]int
+        defaultStatusCode  int
+}
+
+func (h *ErrorHandler) NewErrorStatusMapper() *ErrorStatusMapper <span class="cov8" title="1">{
+        return &amp;ErrorStatusMapper{
+                errorHandler: h,
+
+                defaultStatusCode:  DefaultErrorStatusCode,
+                errorStatusMapping: make(map[error]int),
+        }
+}</span>
+
+func (esm *ErrorStatusMapper) WithMappings(mapping ...ErrorStatusMapping) *ErrorStatusMapper <span class="cov8" title="1">{
+        for _, m := range mapping </span><span class="cov8" title="1">{
+                esm.errorStatusMapping[m.TargetError] = m.StatusCode
+        }</span>
+
+        <span class="cov8" title="1">return esm</span>
+}
+
+func (esm *ErrorStatusMapper) WithDefaultStatusCode(statusCode int) *ErrorStatusMapper <span class="cov8" title="1">{
+        esm.defaultStatusCode = statusCode
+
+        return esm
+}</span>
+
+func (esm *ErrorStatusMapper) HandleError(ctx *gin.Context, err error) <span class="cov8" title="1">{
+        for targetErr, mappedStatusCode := range esm.errorStatusMapping </span><span class="cov8" title="1">{
+                if errors.Is(err, targetErr) </span><span class="cov8" title="1">{
+                        esm.errorHandler.HandleError(ctx, mappedStatusCode, err)
+                        return
+                }</span>
+        }
+
+        <span class="cov8" title="1">esm.errorHandler.HandleError(ctx, esm.defaultStatusCode, err)</span>
+}
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">package test
+
+import (
+        "io"
+)
+
+func BytesBufferToStringOrEmpty(body io.Reader) string <span class="cov8" title="1">{
+        responseBody, err := io.ReadAll(body)
+        if err != nil </span><span class="cov8" title="1">{
+                return ""
+        }</span>
+
+        <span class="cov8" title="1">return string(responseBody)</span>
+}
+</pre>
+		
+		<pre class="file" id="file8" style="display: none">package mock
+
+import "github.com/stretchr/testify/mock"
+
+type MockReader struct {
+        mock.Mock
+}
+
+func (_m *MockReader) Read(p []byte) (n int, err error) <span class="cov0" title="0">{
+        ret := _m.Called(p)
+
+        var r0 int
+        if rf, ok := ret.Get(0).(func([]byte) int); ok </span><span class="cov0" title="0">{
+                r0 = rf(p)
+        }</span> else<span class="cov0" title="0"> {
+                r0 = ret.Get(0).(int)
+        }</span>
+
+        <span class="cov0" title="0">var r1 error
+        if rf, ok := ret.Get(1).(func([]byte) error); ok </span><span class="cov0" title="0">{
+                r1 = rf(p)
+        }</span> else<span class="cov0" title="0"> {
+                r1 = ret.Get(1).(error)
+        }</span>
+
+        <span class="cov0" title="0">return r0, r1</span>
+}
+</pre>
+		
+		<pre class="file" id="file9" style="display: none">package zerolog
+
+import (
+        "strings"
+
+        "github.com/rs/zerolog"
+)
+
+type fixedLevelLogger struct {
+        level  zerolog.Level
+        logger zerolog.Logger
+}
+
+func NewFixedLevelLogger(level zerolog.Level, logger zerolog.Logger) fixedLevelLogger <span class="cov8" title="1">{
+        return fixedLevelLogger{
+                level:  level,
+                logger: logger,
+        }
+}</span>
+
+func (w fixedLevelLogger) Write(p []byte) (int, error) <span class="cov8" title="1">{
+        w.logger.Debug().Msg(strings.TrimSpace(string(p)))
+
+        return len(p), nil
+}</span>
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
